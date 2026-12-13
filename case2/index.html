@@ -439,13 +439,15 @@ function renderNotices(){
         ${stamp}
         <h3>${esc(c.title)}</h3>
         <dl class="fields">
+          <dt>Recall number</dt><dd class="mono">${noticeNo(t.ticket_id)}</dd>
           <dt>Name of product</dt><dd>${esc(c.product)}</dd>
-          <dt>Lot</dt><dd><b class="mono">${esc(t.lot_id)}</b> · ${esc(lot.supplier_name || "")} (tier ${lot.tier ?? "–"} supplier) · ${esc((lot.change_type || "").replace(/_/g, " "))}</dd>
+          <dt>Affected lot</dt><dd><b class="mono">${esc(t.lot_id)}</b> · ${esc(lot.supplier_name || "")} (tier ${lot.tier ?? "–"} supplier) · ${esc((lot.change_type || "").replace(/_/g, " "))}</dd>
           <dt>Hazard</dt><dd>${esc(c.hazard)}</dd>
           <dt>Sites affected</dt><dd><div class="sites">${sites.map(s => `<span>${esc(s)}</span>`).join("") || `<span>${t.sites_affected} sites</span>`}</div><div style="font-size:13px;color:var(--muted);margin-top:4px">Contained by their own agents before this notice was drafted.</div></dd>
           <dt>Remedy</dt><dd>${esc(t.proposed_fix.replace(/^Recall lot [^:]+: /, "").replace(/_/g, " "))}. ${remaining ? `Applies to the remaining ${remaining} units in the lot.` : ""} Reversible.</dd>
           <dt>Units</dt><dd class="num">${lot.assets ?? "–"} in the lot</dd>
           <dt>Notice date</dt><dd>${fmtLong(t.opened_at)}</dd>
+          <dt>Approval</dt><dd>${pending ? "Awaiting one approval" : `${esc(t.ticket_status)} by ${esc(t.approved_by)}`}</dd>
         </dl>
         ${pending ? `<div class="approve"><b>One approval runs the remedy on every remaining unit as an L2 action, signed by you.</b>
             <button class="btn out" data-t="${t.ticket_id}" data-d="Denied">Deny</button><button class="btn red" data-t="${t.ticket_id}" data-d="Approved">Approve recall</button></div>` : ""}
