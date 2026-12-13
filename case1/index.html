@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>True Payback Map · DraftKings Predictions Finance (prototype)</title>
+<style>
+  :root{
+    --bg:#0b0b0b; --panel:#141414; --panel2:#1b1b1b; --line:#2a2a2a;
+    --text:#f2f2f2; --muted:#9a9a9a; --grey:#d8d8d8;
+    --green:#9ac434; --orange:#f46c22; --none:#2f2f2f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  .num{font-variant-numeric:tabular-nums}
+  a{color:var(--green)}
+  header{display:flex;align-items:center;justify-content:space-between;padding:18px 32px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(11,11,11,.94);backdrop-filter:blur(6px);z-index:5}
+  .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--green);font-weight:700}
+  .brand h1{margin:2px 0 0;font-size:22px;letter-spacing:-.01em}
+  nav a{color:var(--grey);text-decoration:none;margin-left:22px;font-weight:600;font-size:14px}
+  nav a:hover{color:var(--green)}
+  main{max-width:1240px;margin:0 auto;padding:28px 32px 40px}
+  .hero h2{font-size:44px;line-height:1.05;margin:6px 0 10px;letter-spacing:-.02em;font-weight:800}
+  .hero h2 .o{color:var(--orange)}
+  .hero p{color:var(--muted);max-width:760px;margin:0;font-size:17px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:26px 0}
+  .kpi{background:var(--panel);border:1px solid var(--line);padding:16px 18px;position:relative}
+  .kpi .label{color:var(--muted);font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center}
+  .kpi .value{font-size:32px;font-weight:800;margin-top:6px}
+  .kpi .sub{color:var(--muted);font-size:13px}
+  .tip{display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid var(--muted);font-size:11px;line-height:14px;text-align:center;cursor:help;color:var(--muted)}
+  .tip:hover::after{content:attr(data-tip);position:absolute;left:12px;right:12px;top:100%;margin-top:6px;background:#000;border:1px solid var(--line);padding:10px;color:var(--grey);font-size:13px;font-weight:400;z-index:9}
+  .grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+  section.card{background:var(--panel);border:1px solid var(--line);padding:20px}
+  section.card h3{margin:0 0 4px;font-size:17px}
+  .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+  /* tile map */
+  .map{display:grid;grid-template-columns:repeat(11,1fr);gap:5px}
+  .tile{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#151515;border:1px solid #1f1f1f;color:#555;font-weight:700;font-size:13px;user-select:none}
+  .tile.in{cursor:pointer;color:#111}
+  .tile.keep{background:var(--green)}
+  .tile.pause{background:var(--orange)}
+  .tile.nosports{background:var(--none);color:#8a8a8a}
+  .tile.nodata{background:#262626;color:#777}
+  .tile small{font-size:10px;font-weight:700;opacity:.85}
+  .tile.sel{outline:3px solid #fff;outline-offset:1px}
+  .legend{display:flex;gap:18px;margin-top:14px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+  /* detail */
+  .state-name{font-size:26px;font-weight:800;margin:2px 0}
+  .callchip{display:inline-block;padding:3px 10px;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#111}
+  .callchip.keep{background:var(--green)} .callchip.pause{background:var(--orange)} .callchip.other{background:var(--none);color:var(--grey)}
+  .bars{margin:16px 0 6px;position:relative}
+  .bar{display:grid;grid-template-columns:150px 1fr 70px;align-items:center;gap:10px;margin:10px 0}
+  .bar .track{height:22px;background:#0f0f0f;position:relative}
+  .bar .fill{height:100%;background:var(--grey);transition:width .5s}
+  .bar .fill.k{background:var(--green)} .bar .fill.p{background:var(--orange)}
+  .bar .lab{color:var(--grey);font-size:13px;font-weight:600}
+  .bar .val{text-align:right;font-weight:800}
+  .bar .line{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;opacity:.7}
+  .bar .line span{position:absolute;top:-16px;left:-14px;font-size:10px;color:var(--muted);white-space:nowrap}
+  .meta{color:var(--muted);font-size:13px}
+  .odds{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+  .odds label{font-weight:700;font-size:14px}
+  .odds .row{display:flex;align-items:center;gap:12px;margin-top:8px}
+  input[type=range]{flex:1;accent-color:var(--green)}
+  .oddsval{font-size:22px;font-weight:800;width:60px;text-align:right}
+  button{font:inherit;font-weight:800;border:0;padding:10px 16px;cursor:pointer}
+  .btn{background:var(--green);color:#111}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent;color:var(--grey);border:1px solid #444}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  /* table */
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:8px;border-bottom:1px solid var(--line)}
+  td{padding:9px 8px;border-bottom:1px solid #1e1e1e}
+  td.r,th.r{text-align:right}
+  tr.click{cursor:pointer} tr.click:hover td{background:#191919}
+  .dot{display:inline-block;width:9px;height:9px;margin-right:7px}
+  /* docket */
+  .docket{max-height:420px;overflow:auto}
+  .ev{padding:10px 0;border-bottom:1px solid #1f1f1f;display:grid;grid-template-columns:86px 1fr;gap:10px}
+  .ev .d{color:var(--muted);font-size:12px}
+  .ev .s{font-size:14px}
+  .ev .tag{font-size:11px;font-weight:800;padding:1px 6px;margin-right:6px}
+  .ev .tag.h{background:var(--orange);color:#111} .ev .tag.g{background:var(--green);color:#111}
+  .ev.new{animation:flash 2s}
+  @keyframes flash{from{background:#2a3a10}to{background:transparent}}
+  form .f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  form label{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:4px}
+  input,select{width:100%;background:#0e0e0e;border:1px solid #333;color:var(--text);padding:9px;font:inherit}
+  form .full{grid-column:1/-1}
+  .sig{display:grid;grid-template-columns:90px 1fr auto;gap:10px;padding:8px 0;border-bottom:1px solid #1f1f1f;font-size:14px}
+  .sig .t{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase}
+  /* sql panel */
+  .sql{background:#050505;border:1px solid var(--line);font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#c9e59a;padding:14px;white-space:pre-wrap;min-height:120px;max-height:300px;overflow:auto}
+  .sql .c{color:#6f6f6f}
+  .status{font-size:12px;color:var(--muted);margin-top:8px}
+  .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;box-shadow:0 0 8px var(--green)}
+  /* dialog + toast */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:20}
+  .modal.on{display:flex}
+  .dlg{background:var(--panel2);border:1px solid #333;padding:22px;max-width:440px}
+  .dlg h4{margin:0 0 8px;font-size:20px}
+  .dlg p{color:var(--grey);margin:0 0 18px}
+  .dlg .acts{display:flex;gap:10px;justify-content:flex-end}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#000;border:1px solid var(--green);padding:12px 18px;font-weight:700;display:none;z-index:30}
+  .toast.err{border-color:var(--orange)}
+  .err{color:var(--orange);font-size:13px;margin-top:6px;min-height:18px}
+  footer{border-top:1px solid var(--line);padding:18px 32px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  footer button{font-size:12px;padding:6px 10px}
+  .mt{margin-top:18px}
+  @media(max-width:900px){.kpis{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.hero h2{font-size:32px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="eyebrow">DraftKings Predictions · Finance</div>
+    <h1>True Payback Map</h1>
+  </div>
+  <nav><a href="#map">Map</a><a href="#states">States</a><a href="#docket">Court docket</a><a href="#signals">Signals</a><a href="#sql">SQL</a></nav>
+</header>
+
+<main>
+  <div class="hero">
+    <h2 id="heroLine">Loading payback…</h2>
+    <p>Payback by state, counted on truly new customers and weighted by the odds that sports contracts survive in court.</p>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="label">Blended payback <span class="tip" data-tip="All promo spend divided by all monthly gross profit. This is how the 20-month figure is calculated today.">?</span></div><div class="value num" id="kBlend">–</div><div class="sub">Management says ~20 months</div></div>
+    <div class="kpi"><div class="label">Truly new customers <span class="tip" data-tip="Signups with no prior DFS, Pick6 or Jackpocket account.">?</span></div><div class="value num" id="kNew">–</div><div class="sub" id="kNewSub">–</div></div>
+    <div class="kpi"><div class="label">Promo in states over 24 months <span class="tip" data-tip="Spend in states whose court-weighted payback is above 24 months.">?</span></div><div class="value num" id="kPause">–</div><div class="sub" id="kPauseSub">–</div></div>
+    <div class="kpi"><div class="label">California court odds <span class="tip" data-tip="Our estimate that sports contracts survive in California. Edit it in the state panel.">?</span></div><div class="value num" id="kCA">–</div><div class="sub" id="kCASub">–</div></div>
+  </div>
+
+  <div class="grid2" id="map">
+    <section class="card">
+      <h3>Where promo pays back</h3>
+      <p class="hint">Court-weighted payback on truly new customers, against a 24-month bar. Click a state.</p>
+      <div class="map" id="mapGrid"></div>
+      <div class="legend">
+        <span><i style="background:var(--green)"></i>Under 24 months · Keep spending</span>
+        <span><i style="background:var(--orange)"></i>Over 24 months · Pause spend</span>
+        <span><i style="background:var(--none)"></i>No sports contracts</span>
+      </div>
+    </section>
+
+    <section class="card" id="detail">
+      <div class="eyebrow" id="dTier">State</div>
+      <div class="state-name" id="dName">–</div>
+      <span class="callchip other" id="dCall">–</span>
+      <div class="meta mt" id="dMeta"></div>
+      <div class="bars" id="dBars"></div>
+      <div class="meta" id="dNote"></div>
+      <div class="odds" id="oddsBox">
+        <label for="oddsRange" id="oddsLabel">Odds that sports contracts survive</label>
+        <div class="row">
+          <input type="range" id="oddsRange" min="0" max="100" step="5">
+          <div class="oddsval num" id="oddsVal">–</div>
+          <button class="btn" id="oddsBtn">Update odds</button>
+        </div>
+        <div class="err" id="oddsErr"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card mt" id="states">
+    <h3>Payback by state</h3>
+    <p class="hint">Same promo, three ways to count it. Sorted by court-weighted payback.</p>
+    <table>
+      <thead><tr><th>State</th><th class="r">Customers</th><th class="r">Blended</th><th class="r">Truly new</th><th class="r">Court-weighted</th><th class="r">Court odds</th><th>Call</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </section>
+
+  <div class="grid2 mt">
+    <section class="card" id="docket">
+      <h3>Court docket</h3>
+      <p class="hint">Rulings, suits, bills and rules that move the odds. Real events, linked to sources.</p>
+      <div class="docket" id="docketList"></div>
+    </section>
+    <section class="card">
+      <h3>Add a court event</h3>
+      <p class="hint">Log a new ruling, suit or bill as it lands.</p>
+      <form id="evForm" autocomplete="off">
+        <div class="f">
+          <div><label for="fState">State</label><select id="fState"></select></div>
+          <div><label for="fDate">Date</label><input type="date" id="fDate"></div>
+          <div><label for="fBody">Court or body</label><input id="fBody" maxlength="40" placeholder="9th Circuit"></div>
+          <div><label for="fType">Type</label><select id="fType"><option>Ruling</option><option>Lawsuit</option><option>Bill</option><option>Rule</option><option>TRO</option><option>Tribal suit</option></select></div>
+          <div class="full"><label for="fDir">Helps or hurts sports contracts</label><select id="fDir"><option value="-1">Hurts</option><option value="1">Helps</option></select></div>
+          <div class="full"><label for="fSum">One-line summary</label><input id="fSum" maxlength="120" placeholder="Court rules sports contracts are not swaps"></div>
+          <div class="full"><label for="fUrl">Source link</label><input id="fUrl" maxlength="200" placeholder="https://"></div>
+        </div>
+        <div class="err" id="evErr"></div>
+        <button class="btn mt" type="submit">Add court event</button>
+      </form>
+    </section>
+  </div>
+
+  <div class="grid2 mt">
+    <section class="card" id="sql">
+      <h3><span class="live" id="liveDot"></span>Live SQL</h3>
+      <p class="hint">The exact call this page sends to the Supabase Postgres database, and the SQL it runs.</p>
+      <div class="sql" id="sqlBox"><span class="c">-- Waiting for the first query…</span></div>
+      <div class="status" id="sqlStatus"></div>
+    </section>
+    <section class="card" id="signals">
+      <h3>What investors and competitors are saying</h3>
+      <p class="hint">Real datapoints, linked to sources.</p>
+      <div id="sigList"></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div>Illustrative data for a prototype. Court events and investor signals are real and linked to sources. Customer data and court odds are estimates. Prototype · not affiliated with DraftKings.</div>
+  <div><button class="btn ghost" id="resetBtn">Reset demo</button></div>
+</footer>
+
+<div class="modal" id="modal"><div class="dlg">
+  <h4 id="mTitle"></h4><p id="mBody"></p>
+  <div class="acts"><button class="btn ghost" id="mNo"></button><button class="btn" id="mYes"></button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== Supabase connection (publishable key is safe to ship in a web page) ===== */
+const SUPABASE_URL = "https://qxlzkalasrhgnlcqjnnz.supabase.co";        // e.g. https://abcd1234.supabase.co
+const SUPABASE_KEY = "sb_publishable_firKM4OWzULUdAFLZiobcw_pl72U4UR";    // sb_publishable_... or the legacy anon key
+
+const TILE = {AK:[0,0],ME:[10,0],VT:[9,1],NH:[10,1],WA:[0,2],ID:[1,2],MT:[2,2],ND:[3,2],MN:[4,2],IL:[5,2],WI:[6,2],MI:[7,2],NY:[8,2],RI:[9,2],MA:[10,2],
+OR:[0,3],NV:[1,3],WY:[2,3],SD:[3,3],IA:[4,3],IN:[5,3],OH:[6,3],PA:[7,3],NJ:[8,3],CT:[9,3],CA:[0,4],UT:[1,4],CO:[2,4],NE:[3,4],MO:[4,4],KY:[5,4],WV:[6,4],VA:[7,4],MD:[8,4],DE:[9,4],
+AZ:[1,5],NM:[2,5],KS:[3,5],AR:[4,5],TN:[5,5],NC:[6,5],SC:[7,5],DC:[8,5],OK:[3,6],LA:[4,6],MS:[5,6],AL:[6,6],GA:[7,6],HI:[0,7],TX:[3,7],FL:[8,7]};
+const BAR = 24;
+let states = [], selected = "CA", lastEventIds = new Set();
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => n >= 1000 ? "$" + (n/1000).toFixed(1) + "K" : "$" + Math.round(n);
+const sqlLit = v => v === null || v === undefined || v === "" ? "NULL" : (typeof v === "number" ? v : "'" + String(v).replace(/'/g,"''") + "'");
+
+/* What each RPC runs inside Postgres, shown in the Live SQL panel */
+const INNER = {
+  c1_state_payback: "SELECT state_code, blended, truly_new, court_weighted\nFROM case1.state_market s\n  LEFT JOIN case1.customer_origin o ON o.state_code = s.state_code\n  LEFT JOIN case1.venue v ON v.venue_id = o.venue_id\nGROUP BY s.state_code ...;",
+  c1_kpis: "SELECT ROUND(SUM(promo_cost) / SUM(monthly_volume * take_rate_pct * dk_capture_pct / 10000), 1)\nFROM case1.customer c, case1.venue v WHERE c.venue_id = v.venue_id;",
+  c1_legal_events: "SELECT * FROM case1.legal_event ORDER BY event_date DESC NULLS LAST;",
+  c1_signals: "SELECT * FROM case1.market_signal ORDER BY signal_date DESC;",
+  c1_update_odds: a => `UPDATE case1.state_market\n   SET p_sports_survive = ${a.p_odds}\n WHERE state_code = ${sqlLit(a.p_state)} AND tier = 'Sports';`,
+  c1_add_court_event: a => `INSERT INTO case1.legal_event\nVALUES (<next id>, ${sqlLit(a.p_state)}, ${sqlLit(a.p_date)}, ${sqlLit(a.p_body)}, ${sqlLit(a.p_type)},\n        ${a.p_direction}, ${sqlLit(a.p_summary)}, ${sqlLit(a.p_url)});`,
+  c1_reset_demo: "DELETE FROM case1.legal_event WHERE event_id > 11;\nUPDATE case1.state_market SET p_sports_survive = <seed value>;"
+};
+
+function showSql(fn, args, ms, ok, msg){
+  const argList = Object.entries(args||{}).map(([k,v]) => `${k} => ${sqlLit(v)}`).join(", ");
+  const inner = typeof INNER[fn] === "function" ? INNER[fn](args) : INNER[fn];
+  $("sqlBox").innerHTML =
+    `<span class="c">-- HTTP POST ${esc(SUPABASE_URL)}/rest/v1/rpc/${fn}</span>\n` +
+    esc(`SELECT public.${fn}(${argList});`) +
+    `\n\n<span class="c">-- which runs inside Postgres:</span>\n` + esc(inner);
+  $("sqlStatus").textContent = ok ? `✓ ${fn} returned in ${ms} ms` : `✗ ${msg}`;
+}
+
+async function rpc(fn, args = {}, show = false){
+  const t0 = performance.now();
+  const headers = {"Content-Type":"application/json", apikey: SUPABASE_KEY};
+  if (!SUPABASE_KEY.startsWith("sb_publishable_")) headers.Authorization = "Bearer " + SUPABASE_KEY;
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {method:"POST", headers, body: JSON.stringify(args)});
+  const ms = Math.round(performance.now() - t0);
+  const body = res.status === 204 ? null : await res.json().catch(() => null);
+  if (!res.ok){
+    const msg = (body && (body.message || body.hint)) || `HTTP ${res.status}`;
+    if (show) showSql(fn, args, ms, false, msg);
+    throw new Error(msg);
+  }
+  if (show) showSql(fn, args, ms, true);
+  return body;
+}
+
+function toast(msg, err=false){
+  const t = $("toast"); t.textContent = msg; t.className = "toast" + (err ? " err" : ""); t.style.display = "block";
+  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", 4200);
+}
+function confirmBox(title, body, yes, no){
+  return new Promise(r => {
+    $("mTitle").textContent = title; $("mBody").textContent = body; $("mYes").textContent = yes; $("mNo").textContent = no;
+    $("modal").classList.add("on");
+    const done = v => { $("modal").classList.remove("on"); $("mYes").onclick = $("mNo").onclick = null; r(v); };
+    $("mYes").onclick = () => done(true); $("mNo").onclick = () => done(false);
+  });
+}
+
+const cls = s => s.call === "Keep spending" ? "keep" : s.call === "Pause spend" ? "pause" : s.call === "No sports contracts" ? "nosports" : "nodata";
+
+function renderKpis(k){
+  $("kBlend").textContent = k.blended_months + " mo";
+  $("kNew").textContent = Math.round(100 * k.truly_new / k.customers) + "%";
+  $("kNewSub").textContent = `${k.truly_new} of ${k.customers} signups. The rest already had a DK account.`;
+  $("kPause").textContent = money(k.promo_paused) + " · " + Math.round(100 * k.promo_paused / k.promo_total) + "%";
+  $("kPauseSub").textContent = `of ${money(k.promo_total)} in promo`;
+  $("kCA").textContent = Math.round(k.ca_odds * 100) + "%";
+  $("kCASub").textContent = `California court-weighted payback: ${k.ca_court_months} mo`;
+  $("heroLine").innerHTML = `${Math.round(k.blended_months)} months on paper. <span class="o">${Math.round(k.ca_court_months)} in California.</span>`;
+}
+
+function renderMap(){
+  const by = Object.fromEntries(states.map(s => [s.state_code, s]));
+  const g = $("mapGrid"); g.innerHTML = "";
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 11; c++){
+    const code = Object.keys(TILE).find(k => TILE[k][0] === c && TILE[k][1] === r);
+    const d = document.createElement("div");
+    if (!code){ d.style.visibility = "hidden"; g.appendChild(d); continue; }
+    const s = by[code];
+    d.className = "tile" + (s ? " in " + cls(s) : "") + (code === selected ? " sel" : "");
+    d.innerHTML = code + (s && s.court_months !== null ? `<small class="num">${Math.round(s.court_months)}m</small>` : "");
+    if (s){ d.title = `${s.state_name}: ${s.call}`; d.onclick = () => select(code); }
+    g.appendChild(d);
+  }
+}
+
+function renderTable(){
+  const rows = states.filter(s => s.customers > 0).sort((a,b) => b.court_months - a.court_months);
+  $("tbody").innerHTML = rows.map(s => `<tr class="click" data-s="${s.state_code}">
+    <td><span class="dot" style="background:var(--${cls(s)==="keep"?"green":"orange"})"></span>${esc(s.state_name)}</td>
+    <td class="r num">${s.customers}</td><td class="r num">${s.blended_months}</td><td class="r num">${s.new_only_months}</td>
+    <td class="r num"><b>${s.court_months}</b></td><td class="r num">${Math.round(s.p_sports_survive*100)}%</td><td>${esc(s.call)}</td></tr>`).join("");
+  document.querySelectorAll("tr.click").forEach(tr => tr.onclick = () => { select(tr.dataset.s); $("map").scrollIntoView({behavior:"smooth"}); });
+}
+
+function renderDetail(){
+  const s = states.find(x => x.state_code === selected); if (!s) return;
+  $("dTier").textContent = s.tier === "Sports" ? "Sports contracts live" : s.tier === "Non-sports" ? "Non-sports contracts only" : "Financial contracts only";
+  $("dName").textContent = s.state_name;
+  const k = cls(s); $("dCall").className = "callchip " + (k === "keep" ? "keep" : k === "pause" ? "pause" : "other"); $("dCall").textContent = s.call;
+  const sports = s.tier === "Sports" && s.customers > 0;
+  $("oddsBox").style.display = s.tier === "Sports" ? "block" : "none";
+  if (sports){
+    $("dMeta").innerHTML = `<span class="num">${s.customers}</span> Predictions customers · <span class="num">${s.truly_new}</span> truly new · <span class="num">${money(s.promo_spent)}</span> promo`;
+    const max = Math.max(60, s.court_months * 1.1);
+    const bar = (lab, v, f, first) => `<div class="bar"><div class="lab">${lab}</div><div class="track"><div class="fill ${f}" style="width:${Math.min(100, v/max*100)}%"></div><div class="line" style="left:${BAR/max*100}%">${first ? "<span>24-mo bar</span>" : ""}</div></div><div class="val num">${v} mo</div></div>`;
+    $("dBars").innerHTML = bar("Blended (today's method)", s.blended_months, "", true) + bar("Truly new only", s.new_only_months, "") +
+      bar("Court-weighted", s.court_months, s.court_months > BAR ? "p" : "k");
+  } else {
+    $("dMeta").textContent = s.tier === "Sports" ? "No customers in this sample." : "DraftKings has no sports contracts here, so there is no payback to weigh.";
+    $("dBars").innerHTML = "";
+  }
+  $("dNote").textContent = s.risk_note ? "Court watch: " + s.risk_note : "";
+  if (s.tier === "Sports"){
+    $("oddsLabel").textContent = `Odds that sports contracts survive in ${s.state_name}`;
+    $("oddsRange").value = Math.round(s.p_sports_survive * 100); $("oddsVal").textContent = $("oddsRange").value + "%";
+    $("oddsErr").textContent = "";
+  }
+}
+
+function select(code){ selected = code; renderMap(); renderDetail(); }
+
+function renderDocket(evs){
+  $("docketList").innerHTML = evs.map(e => `<div class="ev${lastEventIds.size && !lastEventIds.has(e.event_id) ? " new" : ""}">
+    <div class="d num">${e.event_date ? esc(e.event_date) : "Date n/a"}<br>${esc(e.state_code || "Federal")}</div>
+    <div class="s"><span class="tag ${e.direction > 0 ? "g" : "h"}">${e.direction > 0 ? "HELPS" : "HURTS"}</span><b>${esc(e.body)}</b> · ${esc(e.event_type)}<br>${esc(e.summary)}
+    ${e.source_url ? ` <a href="${esc(e.source_url)}" target="_blank" rel="noopener">Source</a>` : ""}</div></div>`).join("") ||
+    `<p class="hint">No court events yet. Add one when a ruling, suit or bill lands.</p>`;
+  lastEventIds = new Set(evs.map(e => e.event_id));
+}
+
+function renderSignals(sigs){
+  $("sigList").innerHTML = sigs.map(s => `<div class="sig"><div><div class="t">${esc(s.source_type)}</div><div class="num" style="font-size:12px;color:var(--muted)">${esc(s.signal_date)}</div></div>
+    <div><b>${esc(s.entity)}</b><br><span class="meta">${esc(s.metric)}</span></div>
+    <div style="text-align:right"><b class="num">${esc(s.value_text)}</b><br><a href="${esc(s.source_url)}" target="_blank" rel="noopener" style="font-size:12px">Source</a></div></div>`).join("");
+}
+
+async function loadAll(showFn){
+  const [st, k, evs] = await Promise.all([
+    rpc("c1_state_payback", {}, showFn === "c1_state_payback"), rpc("c1_kpis"), rpc("c1_legal_events")]);
+  states = st; renderKpis(k); renderMap(); renderTable(); renderDetail(); renderDocket(evs);
+}
+
+$("oddsRange").oninput = e => $("oddsVal").textContent = e.target.value + "%";
+$("oddsBtn").onclick = async () => {
+  const s = states.find(x => x.state_code === selected); const pct = +$("oddsRange").value;
+  if (pct < 0 || pct > 100){ $("oddsErr").textContent = "Enter odds between 0% and 100%."; return; }
+  const before = s.court_months, oldPct = Math.round(s.p_sports_survive*100);
+  if (pct === oldPct){ $("oddsErr").textContent = `Odds are already ${pct}%. Move the slider to change them.`; return; }
+  const ok = await confirmBox(`${pct < oldPct ? "Lower" : "Raise"} ${s.state_name}'s odds to ${pct}%?`,
+    `Court-weighted payback will be recalculated for ${s.customers} customers.`, "Update odds", `Keep ${oldPct}%`);
+  if (!ok) return;
+  $("oddsBtn").disabled = true; $("oddsBtn").textContent = "Recalculating…";
+  try {
+    await rpc("c1_update_odds", {p_state: s.state_code, p_odds: pct/100}, true);
+    await loadAll();
+    const after = states.find(x => x.state_code === selected).court_months;
+    toast(`${s.state_name} updated. Court-weighted payback: ${before} → ${after} months.`);
+  } catch(e){ $("oddsErr").textContent = "Couldn't update the odds. " + e.message + ". Try again."; }
+  $("oddsBtn").disabled = false; $("oddsBtn").textContent = "Update odds";
+};
+
+$("evForm").onsubmit = async e => {
+  e.preventDefault(); $("evErr").textContent = "";
+  const a = {p_state: $("fState").value, p_date: $("fDate").value || null, p_body: $("fBody").value.trim(), p_type: $("fType").value,
+             p_direction: +$("fDir").value, p_summary: $("fSum").value.trim(), p_url: $("fUrl").value.trim()};
+  if (!a.p_body){ $("evErr").textContent = "Add the court or body, for example 9th Circuit."; return; }
+  if (a.p_summary.length < 5){ $("evErr").textContent = "Add a one-line summary of what happened."; return; }
+  const where = a.p_state ? states.find(s => s.state_code === a.p_state)?.state_name : "Federal";
+  const ok = await confirmBox(`Add this ${a.p_type.toLowerCase()} to the docket?`, `${where}: ${a.p_summary}`, "Add court event", "Keep editing");
+  if (!ok) return;
+  try {
+    await rpc("c1_add_court_event", a, true);
+    await loadAll();
+    $("evForm").reset(); toast(`Court event added for ${where}. Adjust the state's odds if the ruling changes them.`);
+    if (a.p_state && states.find(s => s.state_code === a.p_state)?.tier === "Sports") select(a.p_state);
+    $("docket").scrollIntoView({behavior:"smooth"});
+  } catch(err){ $("evErr").textContent = "Couldn't save the event. " + err.message + ". Check your connection and try again."; }
+};
+
+$("resetBtn").onclick = async () => {
+  const ok = await confirmBox("Reset the demo?", "Court events you added will be removed and every state's odds go back to the starting values.", "Reset demo", "Keep changes");
+  if (!ok) return;
+  try { await rpc("c1_reset_demo", {}, true); await loadAll(); toast("Demo reset. Odds and docket are back to the starting values."); }
+  catch(e){ toast("Couldn't reset the demo. " + e.message, true); }
+};
+
+(async () => {
+  if (SUPABASE_URL.startsWith("PASTE")){ $("heroLine").textContent = "Connect Supabase to load the map."; $("liveDot").style.background = "var(--orange)"; return; }
+  try {
+    await loadAll("c1_state_payback");
+    renderSignals(await rpc("c1_signals"));
+    $("fState").innerHTML = `<option value="">Federal / nationwide</option>` + states.map(s => `<option value="${s.state_code}" ${s.state_code==="CA"?"selected":""}>${esc(s.state_name)}</option>`).join("");
+    $("fDate").value = new Date().toISOString().slice(0,10);
+  } catch(e){
+    $("heroLine").textContent = "Couldn't reach the database."; $("liveDot").style.background = "var(--orange)";
+    $("sqlStatus").textContent = "✗ " + e.message + ". Check the project URL and key at the top of the page.";
+  }
+})();
+</script>
+</body>
+</html>
