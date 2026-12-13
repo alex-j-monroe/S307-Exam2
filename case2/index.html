@@ -515,7 +515,7 @@ $("sigForm").onsubmit = async e => {
 async function reset(){
   const ok = await confirmBox("Reset the demo?", "Every signal, fix and ticket from the demo is removed, the kill switches go back on and the ALTER is undone.", "Reset demo", "Keep changes");
   if (!ok) return;
-  try { await rpc("c2_reset_demo", {}, true); for (const k in stepResults) delete stepResults[k]; await loadAll(); toast("Demo reset. Ready for step 1."); $("demo").scrollIntoView({behavior:"smooth"}); }
+  try { await rpc("c2_reset_demo", {}, true); for (const k in stepResults) delete stepResults[k]; await loadAll(); toast("Demo reset. Ready for step 1."); $("replay").scrollIntoView({behavior:"smooth"}); }
   catch(e){ toast("Couldn't reset the demo. " + e.message, true); }
 }
 $("resetBtn").onclick = reset; $("resetTop").onclick = reset;
