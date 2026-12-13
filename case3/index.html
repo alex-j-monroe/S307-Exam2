@@ -38,7 +38,8 @@ h1{font:600 34px/1.15 var(--serif);margin:0 0 8px;letter-spacing:-.01em}
 .view.on{opacity:1;visibility:visible;transform:none}
 .nav{display:flex;align-items:center;gap:10px;padding:6px 16px 10px;border-bottom:1px solid #ececec}
 .dot-av{width:30px;height:30px;border-radius:50%;background:#0d0d0d;display:grid;place-items:center;flex:none}
-.dot-av::after{content:"";width:11px;height:11px;border-radius:50%;background:#fff}
+.dot-av{background:#fff url(dot.png) center/cover no-repeat}
+.dot-av::after{content:none}
 .nav b{font-size:16px;display:block;line-height:1.15}
 .nav small{color:#6b6b6b;font-size:12px}
 .thread{flex:1;overflow:hidden;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
@@ -141,7 +142,7 @@ tr.new{animation:flash 2.4s ease-out}
 .err{margin-top:12px;background:#17191c;color:#f1d2cc;border-radius:8px;padding:12px 14px;font-size:12.5px;line-height:1.45;display:none;white-space:pre-wrap;word-break:break-word}
 .err.on{display:block}
 .foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:14px}
-.notes{margin-top:34px}
+.notes{margin-top:24px}
 .notes h2{font:600 24px/1.2 var(--serif);margin:0 0 12px}
 .notes table{min-width:0;background:#fff}
 .notes td,.notes th{padding:10px 12px}
@@ -156,6 +157,10 @@ tr.new{animation:flash 2.4s ease-out}
 .top a{color:var(--muted);font-size:14px}
 .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
 .claim{border-left:3px solid var(--ink);padding:4px 0 4px 14px;margin:0 0 26px;font:italic 17px/1.45 var(--serif);max-width:70ch}
+.phonecol{position:sticky;top:16px;align-self:start}
+.intro .lede{margin-bottom:14px}.intro .claim{margin-bottom:4px}
+.stage{grid-template-columns:420px minmax(0,1fr)}
+@media (max-width:1000px){.phonecol{position:static}}
 @media (max-width:1000px){.stage{grid-template-columns:1fr}.phonecol{order:0}}
 @media (max-width:440px){
   .phone{transform:scale(.88);transform-origin:top center;margin-bottom:-96px}
@@ -168,11 +173,6 @@ tr.new{animation:flash 2.4s ease-out}
 <div class="banner" role="note"><strong>Prototype.</strong> Not affiliated with OpenAI, Apple, United Airlines or any company named. “Dot,” “Face ID” and the airline are stand-ins for the design; no real biometrics run here. Merchant, flight and fee figures are dummy data.</div>
 
 <main class="wrap">
-  <div class="top"><div class="eyebrow">S307 Exam 2 · Case 3 · OpenAI Dots</div><a href="../">All cases</a></div>
-  <h1>Signed Step Gateway</h1>
-  <p class="lede">A Dot (a ChatGPT agent) does the busywork, then stops at a step the law says a person must do. The traveler reads the exact notice, approves with Face ID, and the merchant gets a signed record. Walk through it on the phone; the merchant side updates as you go.</p>
-  <p class="claim">Auth0, Shufti and Google's AP2 prove a person said yes. The Gateway proves the person saw what the law requires: a registry of steps tied to their legal citation, shown word for word, signed, and billed only when compliant.</p>
-
   <div class="stage">
     <!-- ================= PHONE ================= -->
     <section class="phonecol" aria-label="Traveler's iPhone">
@@ -268,6 +268,13 @@ tr.new{animation:flash 2.4s ease-out}
 
         <!-- ================= MERCHANT ================= -->
     <section class="merch" aria-label="Merchant compliance view">
+      <div class="intro">
+  <div class="top"><div class="eyebrow">S307 Exam 2 · Case 3 · OpenAI Dots</div><a href="../">All cases</a></div>
+  <h1>Signed Step Gateway</h1>
+  <p class="lede">A Dot (a ChatGPT agent) does the busywork, then stops at a step the law says a person must do. The traveler reads the exact notice, approves with Face ID, and the merchant gets a signed record. Walk through it on the phone; the merchant side updates as you go.</p>
+  <p class="claim">Auth0, Shufti and Google's AP2 prove a person said yes. The Gateway proves the person saw what the law requires: a registry of steps tied to their legal citation, shown word for word, signed, and billed only when compliant.</p>
+
+      </div>
       <div class="card">
         <h2>Northline Air: compliance desk</h2>
         <p class="sub">What the merchant sees while the traveler's phone moves through the flow. Every line below comes from the live Postgres database.</p>
@@ -320,22 +327,8 @@ tr.new{animation:flash 2.4s ease-out}
     </section>
   </div>
 
-<section class="notes">
-    <h2>Where each design choice comes from</h2>
-    <div class="tablewrap">
-    <table>
-      <thead><tr><th>Choice in the mockup</th><th>Borrowed from</th><th>Why it fits</th></tr></thead>
-      <tbody>
-        <tr><td>Plain white chat thread, gray user bubble, no bubble on the agent, black pill buttons</td><td>ChatGPT mobile app look</td><td>The traveler already trusts this surface, so the pause feels like part of Dot, not a pop-up from a stranger.</td></tr>
-        <tr><td>Button reads “Approve with Face ID”, not “Continue”</td><td>Apple HIG, Managing accounts: name the authentication method you offer</td><td>People know what the tap will do.</td></tr>
-        <tr><td>Bottom sheet with scanning, then check, for Face ID</td><td>Apple Pay and system confirmation sheets</td><td>Biometric approval already means “I agree” on iPhone.</td></tr>
-        <tr><td>Approval card names the exact action, flight and rule</td><td>Auth0 async authorization (CIBA): push shows details of the specific action</td><td>A generic “Approve?” invites blind taps.</td></tr>
-        <tr><td>Approve stays gray until the read bar fills</td><td>Our own rule R4, answering approval-fatigue attacks</td><td>The only custom control; it is the product.</td></tr>
-        <tr><td>Receipt styled like a wallet pass, merchant log beside it</td><td>Apple Wallet receipt idea, audit-log tables</td><td>Same event, two readers: the traveler and the compliance team.</td></tr>
-      </tbody>
-    </table></div>
-    <p class="small">Notice wording above is placeholder text written for this demo. It is not the regulation and not any airline’s real notice. A live build must load the merchant’s own approved text. Apple’s Face ID glyph is not reproduced; the icon is a simple stand-in. Real: the citation 49 CFR 175.25(b)(3). Assumed: the $0.25 per step fee and $500 monthly seat (plan assumptions, not sourced). Dummy: Northline Air, Prairie Federal CU, travelers, volumes and read times. The Gateway is a proposal; no airline, bank or regulator has accepted it.</p>
-  </section>
+<footer class="notes"><p class="small">Notice wording above is placeholder text written for this demo. It is not the regulation and not any airline’s real notice. A live build must load the merchant’s own approved text. Apple’s Face ID glyph is not reproduced; the icon is a simple stand-in. Real: the citation 49 CFR 175.25(b)(3). Assumed: the $0.25 per step fee and $500 monthly seat (plan assumptions, not sourced). Dummy: Northline Air, Prairie Federal CU, travelers, volumes and read times. The Gateway is a proposal; no airline, bank or regulator has accepted it.</p>
+  </footer>
 </main>
 
 </main>
