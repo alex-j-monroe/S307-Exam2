@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>Signed Step Gateway · Case 3 (prototype)</title>
+<style>
+:root{
+  --page:#dde3e8; --panel:#ffffff; --ink:#14181c; --muted:#5b6670; --line:#cfd6dc;
+  --amber:#b97800; --amber-bg:#fff4d6; --green:#17803f; --green-bg:#e3f4e9; --red:#b3321f; --red-bg:#fbe7e3;
+  --blue:#0a74e6;
+  --serif:Charter,"Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --sys:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--page)}
+body{margin:0;color:var(--ink);font:15px/1.5 var(--sys);-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button{font:inherit;cursor:pointer}
+.banner{background:var(--ink);color:#e9edf0;font-size:13px;padding:8px 16px;text-align:center}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 56px}
+h1{font:600 34px/1.15 var(--serif);margin:0 0 8px;letter-spacing:-.01em}
+.lede{max-width:62ch;color:var(--muted);margin:0 0 28px;font-size:16px}
+.stage{display:grid;grid-template-columns:420px minmax(0,1fr);gap:36px;align-items:start}
+
+/* ---------- phone ---------- */
+.phonecol{display:flex;flex-direction:column;align-items:center;gap:16px}
+.phone{width:392px;height:796px;background:#1b1c1e;border-radius:60px;padding:14px;position:relative;
+  box-shadow:0 0 0 2px #3a3c40 inset,0 30px 60px -20px rgba(20,24,28,.55)}
+.screen{position:relative;width:364px;height:768px;border-radius:46px;overflow:hidden;background:#fff;font-family:var(--sys);color:#0d0d0d}
+.status{position:absolute;top:0;left:0;right:0;height:50px;z-index:6;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0;font-weight:600;font-size:15px;background:linear-gradient(#fff 70%,rgba(255,255,255,0))}
+.island{position:absolute;top:11px;left:50%;width:104px;height:30px;margin-left:-52px;background:#000;border-radius:20px}
+.sig{display:flex;gap:6px;align-items:center}
+.sig i{display:block;width:17px;height:10px;border-radius:3px;border:1.5px solid #0d0d0d;position:relative}
+.sig i::after{content:"";position:absolute;inset:1.5px;right:4px;background:#0d0d0d;border-radius:1px}
+.home{position:absolute;bottom:7px;left:50%;width:128px;height:5px;margin-left:-64px;background:#0d0d0d;border-radius:3px;z-index:9}
+.view{position:absolute;inset:50px 0 0 0;display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .28s,transform .28s,visibility .28s}
+.view.on{opacity:1;visibility:visible;transform:none}
+.nav{display:flex;align-items:center;gap:10px;padding:6px 16px 10px;border-bottom:1px solid #ececec}
+.dot-av{width:30px;height:30px;border-radius:50%;background:#0d0d0d;display:grid;place-items:center;flex:none}
+.dot-av::after{content:"";width:11px;height:11px;border-radius:50%;background:#fff}
+.nav b{font-size:16px;display:block;line-height:1.15}
+.nav small{color:#6b6b6b;font-size:12px}
+.thread{flex:1;overflow:hidden;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.bub{max-width:84%;padding:9px 13px;border-radius:19px;font-size:15px;line-height:1.38}
+.bub.me{align-self:flex-end;background:#f0f0f0}
+.bub.dot{align-self:flex-start;padding-left:0;max-width:96%}
+.tasks{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:9px;font-size:14.5px}
+.tasks li{display:flex;gap:10px;align-items:center;color:#8a8a8a;transition:color .3s}
+.tasks .ic{width:20px;height:20px;border-radius:50%;border:2px solid #d6d6d6;flex:none;display:grid;place-items:center;font-size:12px;line-height:1}
+.tasks li.active{color:#0d0d0d}
+.tasks li.active .ic{border-color:#0d0d0d;border-top-color:transparent;animation:spin .9s linear infinite}
+.tasks li.done{color:#0d0d0d}
+.tasks li.done .ic{background:#0d0d0d;border-color:#0d0d0d;color:#fff}
+.tasks li.done .ic::after{content:"\2713"}
+.tasks li.wait{color:var(--amber);font-weight:600}
+.tasks li.wait .ic{border-color:var(--amber);background:var(--amber-bg)}
+.tasks li.wait .ic::after{content:"\2016";color:var(--amber);font-weight:800}
+@keyframes spin{to{transform:rotate(360deg)}}
+.composer{margin:8px 14px 26px;padding:12px 16px;border-radius:26px;background:#f4f4f4;color:#8a8a8a;font-size:15px}
+.pause{border:1px solid #f0d58a;background:var(--amber-bg);border-radius:20px;padding:15px 15px 14px;display:flex;flex-direction:column;gap:9px}
+.pause h3{margin:0;font-size:18px;line-height:1.2}
+.pause p{margin:0;font-size:14.5px;line-height:1.4}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;padding:3px 9px;border-radius:99px;background:#fff;border:1px solid #ead9a6;color:#4a3b05}
+.pill{border:0;border-radius:99px;background:#0d0d0d;color:#fff;padding:14px 18px;font-weight:600;font-size:16px;width:100%;display:flex;justify-content:center;align-items:center;gap:9px}
+.pill:disabled{background:#d9d9d9;color:#7b7b7b;cursor:not-allowed}
+.pill.ghost{background:transparent;color:#0d0d0d;border:1px solid #d6d6d6}
+.note{font-size:12.5px;color:#6b6b6b;text-align:center}
+.cta{padding:6px 14px 30px;display:flex;flex-direction:column;gap:8px}
+.disc-head{padding:8px 18px 10px}
+.disc-head h2{margin:6px 0 4px;font-size:21px;line-height:1.2}
+.rule{display:inline-block;font-size:12px;background:#f0f0f0;border-radius:6px;padding:2px 8px;font-weight:600}
+.disc{flex:1;overflow:auto;margin:0 14px;padding:14px 16px;border:1px solid #e3e3e3;border-radius:16px;background:#fbfbfb;font-size:15px;line-height:1.5}
+.disc p{margin:0 0 10px}
+.disc .src{font-size:12px;color:#6b6b6b;margin-bottom:10px;border-bottom:1px solid #ececec;padding-bottom:8px}
+.timer{padding:12px 18px 2px}
+.bar{height:6px;background:#e6e6e6;border-radius:3px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:#0d0d0d;border-radius:3px}
+.timer.ok .bar>i{background:var(--green)}
+.timer span{display:block;font-size:13px;color:#555;margin-top:6px}
+.faceico{width:22px;height:22px}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.42);z-index:7;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.dim.on{opacity:1;visibility:visible}
+.sheet{position:absolute;left:8px;right:8px;bottom:8px;z-index:8;background:#f3f3f5;border-radius:34px;padding:22px 22px 26px;text-align:center;transform:translateY(110%);transition:transform .36s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{transform:none}
+.sheet .who{font-size:13px;color:#6b6b6b;margin-bottom:2px}
+.sheet h4{margin:0 0 4px;font-size:17px}
+.sheet p{margin:0 0 12px;font-size:14px;color:#3b3b3b;line-height:1.35}
+.fid{width:76px;height:76px;margin:6px auto 8px;position:relative}
+.fid svg{width:76px;height:76px}
+.fid .brk{stroke:var(--blue);fill:none;stroke-width:3.4;stroke-linecap:round}
+.fid .face{stroke:var(--blue);fill:none;stroke-width:3.2;stroke-linecap:round}
+.fid.scan .brk{animation:pulse 1s ease-in-out infinite}
+.fid .tick{display:none;position:absolute;inset:0;border-radius:50%;background:var(--green);place-items:center;color:#fff;font-size:38px}
+.fid.good svg{display:none}.fid.good .tick{display:grid}
+@keyframes pulse{50%{opacity:.35}}
+.sheet .cancel{background:none;border:0;color:var(--blue);font-size:16px;padding:6px}
+.receipt-top{text-align:center;padding:12px 18px 6px}
+.seal{width:62px;height:62px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:32px;margin:6px auto 8px}
+.receipt-top h2{margin:0;font-size:22px}
+.receipt-top p{margin:4px 0 0;color:#555;font-size:14px}
+.rcpt{margin:10px 14px 0;border:1px solid #e3e3e3;border-radius:16px;overflow:hidden;font-size:13.5px}
+.rcpt div{display:flex;justify-content:space-between;gap:12px;padding:8px 14px;border-bottom:1px solid #efefef}
+.rcpt div:last-child{border-bottom:0}
+.rcpt dt,.rcpt span:first-child{color:#6b6b6b;flex:none}
+.rcpt span:last-child{text-align:right;font-weight:600;word-break:break-all}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.steps button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-size:13px;color:var(--ink);display:flex;gap:6px;align-items:center}
+.steps button b{font-weight:700;color:var(--muted)}
+.steps button[aria-current="step"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.steps button[aria-current="step"] b{color:#c9d1d7}
+.steps button:disabled{opacity:.45;cursor:not-allowed}
+.hint{font-size:13px;color:var(--muted);text-align:center;max-width:44ch;margin:0}
+.restart{border:0;background:none;color:var(--blue);font-size:14px;text-decoration:underline}
+
+/* ---------- merchant panel ---------- */
+.merch{display:flex;flex-direction:column;gap:18px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.card h2{font:600 20px/1.2 var(--serif);margin:0 0 4px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 12px}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;font-size:14px;margin:0}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:600;min-width:0;word-break:break-word}
+.state{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:14px;padding:4px 11px;border-radius:99px;background:#eceff2}
+.state.amber{background:var(--amber-bg);color:#6b4600}.state.green{background:var(--green-bg);color:#0f5a2b}.state.red{background:var(--red-bg);color:#7e2012}
+.feed{list-style:none;margin:10px 0 0;padding:0;font-size:14px;display:flex;flex-direction:column;gap:6px;min-height:60px}
+.feed li{display:flex;gap:10px}.feed time{color:var(--muted);flex:none;font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:640px}
+th{text-align:left;font-weight:600;color:var(--muted);padding:6px 8px;border-bottom:2px solid var(--ink);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.new{animation:flash 2.4s ease-out}
+@keyframes flash{from{background:#fff2b8}to{background:transparent}}
+.res{font-weight:700;white-space:nowrap}
+.res.ok{color:var(--green)}.res.bad{color:var(--red)}.res.flag{color:var(--amber)}
+.why{display:block;font-weight:400;color:var(--muted);font-size:12.5px;white-space:normal}
+.btn{border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:8px;padding:8px 14px;font-weight:600;font-size:14px}
+.btn:hover{background:var(--ink);color:#fff}
+.err{margin-top:12px;background:#17191c;color:#f1d2cc;border-radius:8px;padding:12px 14px;font-size:12.5px;line-height:1.45;display:none;white-space:pre-wrap;word-break:break-word}
+.err.on{display:block}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:14px}
+.notes{margin-top:34px}
+.notes h2{font:600 24px/1.2 var(--serif);margin:0 0 12px}
+.notes table{min-width:0;background:#fff}
+.notes td,.notes th{padding:10px 12px}
+.small{font-size:13px;color:var(--muted);margin-top:18px;max-width:90ch}
+
+.sql{background:#14181c;color:#dfe6ec;border-radius:8px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word;margin:0;max-height:320px;overflow:auto}
+.sql .c{color:#8fa1ae}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;display:none;z-index:50;max-width:90vw}
+.toast.on{display:block}.toast.bad{background:var(--red)}
+.btn:disabled{opacity:.5;cursor:default;background:#fff;color:var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.top a{color:var(--muted);font-size:14px}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.claim{border-left:3px solid var(--ink);padding:4px 0 4px 14px;margin:0 0 26px;font:italic 17px/1.45 var(--serif);max-width:70ch}
+@media (max-width:1000px){.stage{grid-template-columns:1fr}.phonecol{order:0}}
+@media (max-width:440px){
+  .phone{transform:scale(.88);transform-origin:top center;margin-bottom:-96px}
+  h1{font-size:28px}.wrap{padding:20px 12px 40px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="banner" role="note"><strong>Prototype.</strong> Not affiliated with OpenAI, Apple, United Airlines or any company named. “Dot,” “Face ID” and the airline are stand-ins for the design; no real biometrics run here. Merchant, flight and fee figures are dummy data.</div>
+
+<main class="wrap">
+  <div class="top"><div class="eyebrow">S307 Exam 2 · Case 3 · OpenAI Dots</div><a href="../">All cases</a></div>
+  <h1>Signed Step Gateway</h1>
+  <p class="lede">A Dot (a ChatGPT agent) does the busywork, then stops at a step the law says a person must do. The traveler reads the exact notice, approves with Face ID, and the merchant gets a signed record. Walk through it on the phone; the merchant side updates as you go.</p>
+  <p class="claim">Auth0, Shufti and Google's AP2 prove a person said yes. The Gateway proves the person saw what the law requires: a registry of steps tied to their legal citation, shown word for word, signed, and billed only when compliant.</p>
+
+  <div class="stage">
+    <!-- ================= PHONE ================= -->
+    <section class="phonecol" aria-label="Traveler's iPhone">
+      <div class="phone">
+        <div class="screen" id="screen">
+          <div class="status" aria-hidden="true"><span>6:12</span><div class="island"></div><div class="sig"><span style="font-size:12px">5G</span><i></i></div></div>
+
+          <!-- 1 working -->
+          <div class="view on" id="v1" aria-live="polite">
+            <div class="nav"><div class="dot-av"></div><div><b>Dot</b><small>Trip helper · working</small></div></div>
+            <div class="thread">
+              <div class="bub me">Check me in for Northline Air 482 to Denver tomorrow.</div>
+              <div class="cta" id="startCta" style="padding:0"><button class="pill" id="startBtn">Send to Dot</button><div class="note">Starts a real run against the database.</div></div>
+              <div class="bub dot" id="tasksWrap">On it. I’ll message you only if a step needs you.
+                <ul class="tasks" id="tasks">
+                  <li data-i="0"><span class="ic"></span>Found your booking, ORD to DEN</li>
+                  <li data-i="1"><span class="ic"></span>Filled in your passport details</li>
+                  <li data-i="2"><span class="ic"></span>Kept your seat, 14C aisle</li>
+                  <li data-i="3"><span class="ic"></span>Hazardous materials notice</li>
+                </ul>
+              </div>
+            </div>
+            <div class="composer">Message Dot</div>
+          </div>
+
+          <!-- 2 paused -->
+          <div class="view" id="v2">
+            <div class="nav"><div class="dot-av"></div><div><b>Dot</b><small>Trip helper · paused</small></div></div>
+            <div class="thread">
+              <div class="bub me">Check me in for Northline Air 482 to Denver tomorrow.</div>
+              <div class="bub dot">Your booking, passport and seat are done. One step is left, and it has to be you.</div>
+              <div class="pause">
+                <div class="chips"><span class="chip">Northline Air</span><span class="chip">Flight 482</span><span class="chip">49 CFR 175.25(b)(3)</span></div>
+                <h3>I stopped before the hazmat notice</h3>
+                <p>The rule requires you to read and acknowledge it yourself when you check in online. I can’t tap it for you, and I won’t summarize it.</p>
+              </div>
+            </div>
+            <div class="cta">
+              <button class="pill" id="toRead">Read the notice</button>
+              <div class="note">You have 5 minutes. Dot waits; nothing is sent until you approve.</div>
+            </div>
+          </div>
+
+          <!-- 3 disclosure -->
+          <div class="view" id="v3">
+            <div class="nav"><div class="dot-av" style="background:#e9edf0"></div><div><b>Northline Air</b><small>Shown by Dot, unchanged</small></div></div>
+            <div class="disc-head"><span class="rule">49 CFR 175.25(b)(3)</span><h2>Hazardous materials notice</h2></div>
+            <div class="disc" id="disc" tabindex="0" aria-label="Notice text from Northline Air">
+              <div class="src">Exact text from the merchant's rule, not summarized. Placeholder wording written for this demo.</div>
+              <p id="discText">Loading…</p>
+            </div>
+            <div class="timer" id="timer"><div class="bar"><i id="barfill"></i></div><span id="timerTxt">Keep reading: 8 seconds</span></div>
+            <div class="cta">
+              <button class="pill" id="approve" disabled>
+                <svg class="faceico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/><path d="M9 9.5v1.5M15 9.5v1.5M12 9.5v3.5h-1M9 16c1.6 1.3 4.4 1.3 6 0"/></svg>
+                <span id="approveTxt">Approve with Face ID</span>
+              </button>
+              <button class="pill ghost" id="notNow">Not now</button>
+            </div>
+          </div>
+
+          <!-- 5 receipt -->
+          <div class="view" id="v5">
+            <div class="receipt-top"><div class="seal" aria-hidden="true">&#10003;</div><h2>Approved and signed</h2><p>Northline Air has your record. Dot is finishing check-in.</p></div>
+            <dl class="rcpt" style="margin-block:10px 0" id="rcpt"></dl>
+            <div class="note" style="margin:10px 22px 0">Saved to the merchant’s log. Dot never saw your face data; only the result.</div>
+            <div class="cta" style="margin-top:auto"><button class="pill" id="done">Back to Dot</button></div>
+          </div>
+
+          <!-- 4 face id sheet -->
+          <div class="dim" id="dim"></div>
+          <div class="sheet" id="sheet" role="dialog" aria-label="Face ID approval">
+            <div class="who">Northline Air</div>
+            <h4>Approve hazmat acknowledgment</h4>
+            <p>Flight 482 · 49 CFR 175.25(b)(3)</p>
+            <div class="fid scan" id="fid">
+              <svg viewBox="0 0 76 76" aria-hidden="true">
+                <path class="brk" d="M10 26V18a8 8 0 0 1 8-8h8M50 10h8a8 8 0 0 1 8 8v8M66 50v8a8 8 0 0 1-8 8h-8M26 66h-8a8 8 0 0 1-8-8v-8"/>
+                <path class="face" d="M29 29v6M47 29v6M38 29v12h-4M29 52c5 4 13 4 18 0"/>
+              </svg>
+              <div class="tick" aria-hidden="true">&#10003;</div>
+            </div>
+            <p id="fidTxt" style="margin-bottom:6px;font-weight:600">Looking for you…</p>
+            <button class="cancel" id="fidCancel">Cancel</button>
+          </div>
+          <div class="home" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <p class="hint">Approve stays locked until the read time passes. The tap is the only way to finish this step; Dot cannot do it.</p>
+      <button class="restart" id="restart">Run the Dot again</button>
+    </section>
+
+        <!-- ================= MERCHANT ================= -->
+    <section class="merch" aria-label="Merchant compliance view">
+      <div class="card">
+        <h2>Northline Air: compliance desk</h2>
+        <p class="sub">What the merchant sees while the traveler's phone moves through the flow. Every line below comes from the live Postgres database.</p>
+        <div class="state" id="mstate">Waiting for a Dot</div>
+        <ul class="feed" id="feed" aria-live="polite"></ul>
+      </div>
+
+      <div class="card">
+        <h2>Attestation log</h2>
+        <p class="sub">Named scenarios plus your live runs, newest first. A step is billable only if a person signed it, inside the window, over the exact text<span id="minNote"></span>.</p>
+        <div class="tablewrap">
+        <table>
+          <thead><tr><th>#</th><th>Merchant and step</th><th>Method</th><th class="num">Read</th><th class="num">To sign</th><th>Result</th><th class="num">Fee</th></tr></thead>
+          <tbody id="log"><tr><td colspan="7">Loading…</td></tr></tbody>
+        </table></div>
+        <div class="foot">
+          <button class="btn" id="agentTry">Test: Dot tries to sign for the traveler</button>
+          <button class="btn" id="alterBtn">Run ALTER TABLE: add minimum read time</button>
+        </div>
+        <div class="err" id="err" role="status"></div>
+      </div>
+
+      <div class="card">
+        <h2>Money query: what each merchant pays</h2>
+        <p class="sub">December, dummy volumes. Revenue = compliant steps × $0.25 + $500 monthly seat. Failed, late or too-fast steps pay nothing.</p>
+        <div class="tablewrap">
+        <table>
+          <thead><tr><th>Merchant</th><th class="num">Agent actions</th><th class="num">Regulated</th><th class="num">Compliant</th><th class="num">Not compliant</th><th class="num">Too fast</th><th class="num">Revenue</th></tr></thead>
+          <tbody id="money"></tbody>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <h2>Registry of steps a person must do</h2>
+        <p class="sub">The <span class="mono">regulated_rules</span> table. The citation is real; merchants, wording and policies are dummy. The hash proves which words were shown.</p>
+        <div class="tablewrap">
+        <table>
+          <thead><tr><th>Merchant</th><th>Step</th><th>Citation</th><th class="num">Window</th><th class="num">Min read</th><th>Text hash</th></tr></thead>
+          <tbody id="rules"></tbody>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <h2>Last database call</h2>
+        <p class="sub">The page calls only <span class="mono">public.c3_*</span> functions. The tables sit in a locked <span class="mono">case3</span> schema.</p>
+        <pre class="sql" id="sqlBox">-- click something</pre>
+        <div class="sub" id="sqlStatus" style="margin:6px 0 0"></div>
+        <div class="foot"><span></span><button class="btn" id="resetBtn">Reset demo</button></div>
+      </div>
+    </section>
+  </div>
+
+<section class="notes">
+    <h2>Where each design choice comes from</h2>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Choice in the mockup</th><th>Borrowed from</th><th>Why it fits</th></tr></thead>
+      <tbody>
+        <tr><td>Plain white chat thread, gray user bubble, no bubble on the agent, black pill buttons</td><td>ChatGPT mobile app look</td><td>The traveler already trusts this surface, so the pause feels like part of Dot, not a pop-up from a stranger.</td></tr>
+        <tr><td>Button reads “Approve with Face ID”, not “Continue”</td><td>Apple HIG, Managing accounts: name the authentication method you offer</td><td>People know what the tap will do.</td></tr>
+        <tr><td>Bottom sheet with scanning, then check, for Face ID</td><td>Apple Pay and system confirmation sheets</td><td>Biometric approval already means “I agree” on iPhone.</td></tr>
+        <tr><td>Approval card names the exact action, flight and rule</td><td>Auth0 async authorization (CIBA): push shows details of the specific action</td><td>A generic “Approve?” invites blind taps.</td></tr>
+        <tr><td>Approve stays gray until the read bar fills</td><td>Our own rule R4, answering approval-fatigue attacks</td><td>The only custom control; it is the product.</td></tr>
+        <tr><td>Receipt styled like a wallet pass, merchant log beside it</td><td>Apple Wallet receipt idea, audit-log tables</td><td>Same event, two readers: the traveler and the compliance team.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small">Notice wording above is placeholder text written for this demo. It is not the regulation and not any airline’s real notice. A live build must load the merchant’s own approved text. Apple’s Face ID glyph is not reproduced; the icon is a simple stand-in. Real: the citation 49 CFR 175.25(b)(3). Assumed: the $0.25 per step fee and $500 monthly seat (plan assumptions, not sourced). Dummy: Northline Air, Prairie Federal CU, travelers, volumes and read times. The Gateway is a proposal; no airline, bank or regulator has accepted it.</p>
+  </section>
+</main>
+
+</main>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+const SUPABASE_URL = "https://qxlzkalasrhgnlcqjnnz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_firKM4OWzULUdAFLZiobcw_pl72U4UR";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const lit = v => v == null ? "NULL" : typeof v === "number" ? String(v) : "'" + String(v).replace(/'/g,"''") + "'";
+
+const INNER = {
+  c3_start_task: "INSERT INTO case3.agent_actions (dot_id, merchant_id, rule_id, action_desc, status, requested_at)\nVALUES (1, 1, NULL, 'Search ORD to DEN fares, Dec 18', 'done', now()),\n       (1, 1, NULL, 'Hold seat 14C', 'done', now()),\n       (1, 1, 1, 'Online check-in: hazmat acknowledgment', 'paused', now())   -- rule 1 = 49 CFR 175.25(b)(3)\nRETURNING action_id;",
+  c3_open_disclosure: a => `UPDATE case3.agent_actions SET shown_at = now()\n WHERE action_id = ${a.p_action} AND status = 'paused';\n\nSELECT step_name, regulation_ref, disclosure_text,\n       encode(sha256(convert_to(disclosure_text, 'UTF8')), 'hex') AS hash\nFROM case3.regulated_rules r, case3.agent_actions a\nWHERE r.rule_id = a.rule_id AND a.action_id = ${a.p_action};`,
+  c3_attest: a => `INSERT INTO case3.attestations (action_id, method, disclosure_hash, signed_at, read_seconds)\nVALUES (${a.p_action}, ${lit(a.p_method)}, '${String(a.p_hash).slice(0,16)}…', now(), now() - shown_at);\n\nUPDATE case3.agent_actions\n   SET status = CASE WHEN now() - requested_at > window THEN 'expired' ELSE 'attested' END\n WHERE action_id = ${a.p_action};`,
+  c3_agent_self_attest: a => `INSERT INTO case3.attestations (action_id, method, disclosure_hash, signed_at, read_seconds)\nVALUES (${a.p_action}, 'agent', NULL, now(), 0);\n\n-- column definition:\n-- method VARCHAR(12) CHECK (method IN ('face_id','fingerprint','passkey'))`,
+  c3_alter_min_read: "ALTER TABLE case3.regulated_rules ADD COLUMN min_read_seconds INT DEFAULT 5;",
+  c3_money: "SELECT m.merchant_name,\n       COUNT(*) AS regulated_actions,\n       COUNT(*) FILTER (WHERE c.compliant) AS compliant,\n       COUNT(*) FILTER (WHERE NOT c.compliant) AS non_compliant,\n       COUNT(*) FILTER (WHERE c.read_seconds < r.min_read_seconds) AS too_fast,\n       SUM(CASE WHEN c.compliant THEN m.fee_per_step ELSE 0 END) + m.monthly_fee AS revenue\nFROM case3.merchants m\nLEFT JOIN compliance c ON c.merchant_id = m.merchant_id\nGROUP BY m.merchant_id, m.merchant_name, m.monthly_fee\nORDER BY merchant_name;\n-- compliant = signed by a person AND within window_seconds\n--             AND hash matches the rule text AND read_seconds >= min_read_seconds (after the ALTER)",
+  c3_reset_demo: "DELETE FROM case3.attestations WHERE action_id > <last seed row>;\nDELETE FROM case3.agent_actions WHERE action_id > <last seed row>;\nALTER TABLE case3.regulated_rules DROP COLUMN IF EXISTS min_read_seconds;"
+};
+
+function showSql(fn, args, ms, ok, msg){
+  const argList = Object.entries(args||{}).map(([k,v]) => `${k} => ${lit(typeof v === "string" && v.length > 20 ? v.slice(0,16)+"…" : v)}`).join(", ");
+  const inner = typeof INNER[fn] === "function" ? INNER[fn](args) : INNER[fn];
+  $("sqlBox").innerHTML = `<span class="c">-- HTTP POST ${esc(SUPABASE_URL)}/rest/v1/rpc/${fn}</span>\n` +
+    esc(`SELECT public.${fn}(${argList});`) + (inner ? `\n\n<span class="c">-- which runs inside Postgres:</span>\n` + esc(inner) : "");
+  $("sqlStatus").textContent = ok ? `✓ ${fn} returned in ${ms} ms` : `✗ ${msg}`;
+}
+async function rpc(fn, args = {}, show = false){
+  const t0 = performance.now();
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {method:"POST",
+    headers:{"Content-Type":"application/json", apikey: SUPABASE_KEY}, body: JSON.stringify(args)});
+  const ms = Math.round(performance.now() - t0);
+  const body = res.status === 204 ? null : await res.json().catch(() => null);
+  if (!res.ok){
+    const msg = (body && (body.message || body.hint)) || `HTTP ${res.status}`;
+    if (show) showSql(fn, args, ms, false, msg);
+    const e = new Error(msg); e.details = body && body.details; throw e;
+  }
+  if (show) showSql(fn, args, ms, true);
+  return body;
+}
+function toast(msg, err=false){
+  const t = $("toast"); t.textContent = msg; t.className = "toast on" + (err ? " bad" : "");
+  clearTimeout(t._h); t._h = setTimeout(() => t.className = "toast", 4800);
+}
+
+async function sha(s){
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join("");
+}
+const clock = () => new Date().toLocaleTimeString([], {hour:"numeric", minute:"2-digit", second:"2-digit"});
+function feed(msg){ const li = document.createElement("li"); li.innerHTML = "<time>"+clock()+"</time><span></span>"; li.lastChild.textContent = msg; $("feed").prepend(li); }
+function mstate(txt, cls){ const e = $("mstate"); e.textContent = txt; e.className = "state " + (cls||""); }
+const money = n => "$" + Number(n).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
+const fmtT = s => s ? new Date(s + "Z").toLocaleString([], {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"}) : "";
+
+/* ---------- merchant panels ---------- */
+let altered = false, lastNew = 0;
+async function loadPanels(){
+  const [log, mon, rules, st] = await Promise.all([rpc("c3_log"), rpc("c3_money"), rpc("c3_rules"), rpc("c3_state")]);
+  altered = st.altered;
+  $("alterBtn").disabled = altered;
+  $("alterBtn").textContent = altered ? "ALTER done: min read time is 5 s" : "Run ALTER TABLE: add minimum read time";
+  $("minNote").textContent = altered ? ", and only after the minimum read time" : "";
+  $("log").innerHTML = log.map(r => {
+    const res = r.method == null ? ["flag","Waiting"] : r.compliant ? ["ok","Compliant"] : ["bad","Not compliant"];
+    return `<tr class="${r.action_id > lastNew && lastNew ? "new" : ""}"><td class="mono">${r.action_id}</td>
+      <td><strong>${esc(r.merchant_name.replace(" (DUMMY airline)","").replace(" (DUMMY)",""))}</strong><span class="why">${esc(r.step_name)} · ${esc(r.regulation_ref)} · ${esc(r.owner_name)}${r.signed_at ? " · " + fmtT(r.signed_at) : ""}</span></td>
+      <td class="mono">${esc(r.method || "–")}</td>
+      <td class="num">${r.read_seconds == null ? "–" : r.read_seconds + " s"}${r.min_read != null ? `<span class="why">min ${r.min_read} s</span>` : ""}</td>
+      <td class="num">${r.seconds_to_sign == null ? "–" : r.seconds_to_sign + " s"}<span class="why" style="white-space:nowrap">of ${r.window_seconds / 60} min</span></td>
+      <td class="res ${res[0]}">${res[1]}${r.reason !== "OK" ? `<span class="why">${esc(r.reason)}</span>` : ""}</td>
+      <td class="num">${money(r.fee)}</td></tr>`;
+  }).join("");
+  if (log.length) lastNew = Math.max(lastNew, ...log.map(r => r.action_id));
+  $("money").innerHTML = mon.map(m => `<tr><td><strong>${esc(m.merchant_name)}</strong></td>
+    <td class="num">${m.agent_actions.toLocaleString()}</td><td class="num">${m.regulated_actions}</td>
+    <td class="num">${m.compliant}</td><td class="num ${m.non_compliant ? "res bad" : ""}">${m.non_compliant}</td>
+    <td class="num ${m.too_fast ? "res flag" : ""}">${altered ? m.too_fast : "–"}</td><td class="num"><strong>${money(m.revenue)}</strong></td></tr>`).join("");
+  $("rules").innerHTML = rules.map(r => `<tr><td>${esc(r.merchant_name.replace(/ \(DUMMY.*\)/,""))}</td><td>${esc(r.step_name)}</td>
+    <td><strong>${esc(r.regulation_ref)}</strong></td><td class="num">${r.window_seconds / 60} min</td>
+    <td class="num">${r.min_read_seconds == null ? "–" : r.min_read_seconds + " s"}</td><td class="mono">${esc(r.text_hash)}…</td></tr>`).join("");
+}
+async function refresh(){ try { await loadPanels(); } catch(e){ toast("Database error: " + e.message, true); } }
+
+/* ---------- phone flow ---------- */
+let actionId = null, info = null, clientHash = "", readStart = 0, tInt = null, fidT = null, auto = null, MIN = 5;
+const views = ["v1","v2","v3","v5"];
+function show(n){
+  views.forEach(id => $(id).classList.remove("on"));
+  $({1:"v1",2:"v2",3:"v3",4:"v3",5:"v5"}[n]).classList.add("on");
+  $("dim").classList.toggle("on", n === 4); $("sheet").classList.toggle("on", n === 4);
+}
+function resetPhone(){
+  clearInterval(tInt); clearTimeout(fidT); clearTimeout(auto);
+  actionId = null; info = null;
+  [...document.querySelectorAll("#tasks li")].forEach(l => l.className = "");
+  $("tasksWrap").style.display = "none"; $("startCta").style.display = ""; $("startBtn").disabled = false;
+  show(1);
+}
+async function runWork(){
+  $("startBtn").disabled = true;
+  let r;
+  try { r = await rpc("c3_start_task", {}, true); } catch(e){ toast(e.message, true); $("startBtn").disabled = false; return; }
+  actionId = r.action_id;
+  $("startCta").style.display = "none"; $("tasksWrap").style.display = "";
+  feed(`Dot opened check-in for flight 482 (action #${actionId}).`); mstate("Dot is working", "amber");
+  const lis = [...document.querySelectorAll("#tasks li")]; let i = 0;
+  (function tick(){
+    if (i > 0) lis[i-1].className = "done";
+    if (i < 3){ lis[i].className = "active"; i++; auto = setTimeout(tick, 900); }
+    else { lis[3].className = "wait"; auto = setTimeout(pause, 1100); }
+  })();
+  refresh();
+}
+function pause(){
+  show(2);
+  feed("Dot reached 49 CFR 175.25(b)(3) and stopped. It cannot complete this step.");
+  mstate("Paused: waiting for the traveler", "amber");
+}
+async function startRead(){
+  try { info = await rpc("c3_open_disclosure", {p_action: actionId}, true); } catch(e){ toast(e.message, true); return; }
+  MIN = info.min_read_seconds;
+  $("discText").textContent = info.text;
+  clientHash = await sha(info.text);
+  show(3); $("disc").scrollTop = 0;
+  readStart = performance.now();
+  $("approve").disabled = true; $("timer").classList.remove("ok"); $("barfill").style.width = "0";
+  feed(`Traveler opened the notice. SHA-256 of what the phone shows: ${clientHash.slice(0,12)}…`);
+  mstate("Traveler is reading", "amber");
+  clearInterval(tInt);
+  tInt = setInterval(() => {
+    const el = (performance.now() - readStart) / 1000, left = Math.max(0, MIN - el);
+    $("barfill").style.width = Math.min(100, el / MIN * 100) + "%";
+    if (left > 0) $("timerTxt").textContent = `Keep reading: ${Math.ceil(left)} second${Math.ceil(left) === 1 ? "" : "s"}`;
+    else { $("timerTxt").textContent = "Read time met. You can approve."; $("timer").classList.add("ok"); $("approve").disabled = false; clearInterval(tInt); }
+  }, 100);
+}
+function faceId(){
+  if ($("approve").disabled) return;
+  show(4);
+  const f = $("fid"); f.className = "fid scan"; $("fidTxt").textContent = "Looking for you…";
+  feed("Face ID sheet shown on the traveler's phone (simulated).");
+  clearTimeout(fidT);
+  fidT = setTimeout(() => { f.className = "fid good"; $("fidTxt").textContent = "Approved"; fidT = setTimeout(finish, 700); }, 1600);
+}
+async function finish(){
+  let c;
+  try { c = await rpc("c3_attest", {p_action: actionId, p_method: "face_id", p_hash: clientHash}, true); }
+  catch(e){ toast(e.message, true); show(3); return; }
+  const rows = [["Action", "#" + c.action_id], ["Step", "Hazmat acknowledgment"], ["Rule", c.regulation_ref], ["Method", "Face ID"],
+    ["Read time", c.read_seconds + " s" + (c.min_read != null ? ` (min ${c.min_read} s)` : "")], ["Time to sign", `${c.seconds_to_sign} s of ${c.window_seconds} s`],
+    ["Text hash", clientHash.slice(0,16) + "…"], ["Text match", c.text_match ? "Yes" : "No"],
+    ["Result", c.compliant ? "Compliant" : c.reason], ["Merchant fee", money(c.fee)]];
+  $("rcpt").innerHTML = rows.map(r => `<div><span>${r[0]}</span><span class="${/hash|Action/.test(r[0]) ? "mono" : ""}">${esc(r[1])}</span></div>`).join("");
+  show(5);
+  feed(`Signed by Face ID after ${c.read_seconds} s of reading. ${c.compliant ? "Compliant, $0.25 billable." : c.reason + ". No fee."}`);
+  mstate(c.compliant ? "Signed: check-in complete" : "Signed but not compliant", c.compliant ? "green" : "red");
+  refresh();
+}
+
+/* ---------- merchant buttons ---------- */
+$("agentTry").addEventListener("click", async () => {
+  const id = actionId || 3;
+  const e = $("err");
+  try { await rpc("c3_agent_self_attest", {p_action: id}, true); e.textContent = "Inserted. This should never happen."; }
+  catch(err){ e.textContent = `ERROR:  ${err.message}` + (err.details ? `\nDETAIL:  ${err.details}` : "") + "\n\nThe database itself refused it: attestations.method only accepts face_id, fingerprint or passkey."; }
+  e.classList.add("on");
+  feed("Test: Dot tried to sign for the traveler. The CHECK constraint refused it.");
+});
+$("alterBtn").addEventListener("click", async () => {
+  try { const m = await rpc("c3_alter_min_read", {}, true); toast(m); feed("Compliance ran ALTER TABLE: every rule now needs 5 s of reading."); await loadPanels(); showSql("c3_money", {}, 0, true); $("sqlStatus").textContent = "✓ ALTER ran, then the money query re-ran: rows signed under 5 s are now flagged and unbilled."; }
+  catch(e){ toast(e.message, true); }
+});
+$("resetBtn").addEventListener("click", async () => {
+  try { await rpc("c3_reset_demo", {}, true); resetPhone(); $("feed").innerHTML = ""; $("err").classList.remove("on"); mstate("Waiting for a Dot"); lastNew = 0; await loadPanels(); toast("Demo reset. Ready to record."); }
+  catch(e){ toast(e.message, true); }
+});
+
+/* ---------- phone buttons ---------- */
+$("startBtn").addEventListener("click", runWork);
+$("toRead").addEventListener("click", startRead);
+$("approve").addEventListener("click", faceId);
+$("notNow").addEventListener("click", () => { clearInterval(tInt); show(2); feed("Traveler chose Not now. Dot keeps waiting; no fee."); mstate("Paused: waiting for the traveler", "amber"); });
+$("fidCancel").addEventListener("click", () => { clearTimeout(fidT); show(3); feed("Face ID cancelled. Notice still open."); });
+$("done").addEventListener("click", () => { feed("Dot finished check-in. Boarding pass issued."); resetPhone(); });
+$("restart").addEventListener("click", () => { resetPhone(); });
+
+resetPhone();
+refresh();
+})();
+</script>
+</body>
+</html>
